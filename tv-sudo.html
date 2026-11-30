@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#FFFFFF;overflow:hidden;cursor:none}
 </style></head><body>
 <div id="stage"><div id="box"></div></div><div id="msg">불러오는 중…</div>
 <script>
-// 국대폰 사이니지TV · 수도권 (데이터: tv-sudo.json) · 화면을 한 번 누르면 전체화면
+// 국대폰 사이니지TV · 수도권 (데이터: tv-sudo.json) · 리모컨 버튼·클릭·터치 한 번이면 전체화면 (키오스크 모드면 처음부터 전체화면)
 (()=>{
 const SW=1920,SH=1080,DATA='tv-sudo.json';
 const box=document.getElementById('box'),msg=document.getElementById('msg');
@@ -41,7 +41,9 @@ function start(){clearInterval(timer);i=0;show();timer=setInterval(show,Math.max
 function load(first){fetch(DATA+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.slides))throw 0;const changed=!D||D.at!==j.at;D=j;msg.style.display='none';if(changed)start();}).catch(()=>{if(first)msg.textContent='화면 데이터를 불러오지 못했어요';});}
 addEventListener('resize',fit);fit();load(true);
 setInterval(()=>load(false),10*60*1000); // 10분마다 새 가격 확인
-document.addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});});
+const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});};
+fs(); // 브라우저가 허락하면 바로 전체화면 (대부분은 사용자 조작이 한 번 필요)
+['click','keydown','touchstart','pointerdown'].forEach(ev=>document.addEventListener(ev,fs));
 })();
 </script>
 </body></html>
