@@ -1,0 +1,112 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>국대폰 상세요금표</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+:root{--bg:#F4F5F7;--card:#FFFFFF;--ink:#111827;--sub:#4B5563;--line:#E5E7EB;--soft:#F3F4F6;--red:#D92D20;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:908px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.brand b{font-size:15px;font-weight:900;letter-spacing:-.4px}
+.brand b span{color:var(--red)}
+.brand a{font-size:12.5px;color:var(--sub);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.caps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.chip.on{background:#1F2937;border-color:#1F2937;color:#fff}
+.frame{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.scale{transform-origin:0 0}
+.hint{font-size:12px;color:var(--sub);text-align:center;margin:8px 0 0}
+.idx .row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.idx .row b{font-size:15px;margin-right:auto;min-width:0}
+.idx .chip{height:30px;background:var(--soft);border-color:transparent}
+.hero{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px}
+.hero h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.6px;text-wrap:balance}
+.empty{background:var(--card);border-radius:12px;padding:24px;text-align:center;color:var(--sub);margin-bottom:10px}
+.stamp{font-size:12px;color:#8A919C;text-align:center;margin-top:12px}
+</style>
+</head><body><div class="wrap" id="app"></div>
+<script id="D" type="application/json">{"at":null,"items":[]}</script>
+<script>
+(()=>{
+let D={at:null,items:[]};try{D=JSON.parse(document.getElementById('D').textContent);}catch(e){}
+let loaded=!!(D.items&&D.items.length);
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W=n=>Number(n||0).toLocaleString('ko-KR');
+const CORD=['SKT','KT','LGU'];
+const fmtAt=iso=>{const d=new Date(iso);if(!iso||isNaN(d))return '';return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const brand='<div class="brand"><b>국대폰 <span>상세요금표</span></b><a href="#">전체 모델</a></div>';
+const sortCafe=rows=>[...rows].sort((a,b)=>CORD.indexOf(a.car)-CORD.indexOf(b.car)||(a.type==='번호이동'?0:1)-(b.type==='번호이동'?0:1)||(a.mode==='sel'?1:0)-(b.mode==='sel'?1:0)||b.planFee-a.planFee||String(a.plan).localeCompare(String(b.plan)));
+// 카페 요금표(웹앱 cafeTable) 디자인 그대로 · 총 할인 대신 공통지원금 / 추가지원금 따로
+function table(it){
+  const rows0=it.rows.map(a=>({car:a[0],carrier:a[1],type:a[2],mode:a[3],plan:a[4],planFee:a[5],lowFee:a[6],release:a[7],sub:a[8],principal:a[9]}));
+  const NUM="font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;";
+  const tw=str=>[...String(str)].reduce((w,c)=>w+(/[가-힣]/.test(c)?13.2:/[A-Z]/.test(c)?9.2:/[a-z]/.test(c)?7.6:/[0-9]/.test(c)?7.8:c===' '?3.6:6.5),0);
+  const planW=Math.max(88,Math.ceil(Math.max(0,...rows0.map(r=>tw(r.plan))))+18);
+  const TH="height:38px;padding:0 4px;background:#1F2937;color:#FFFFFF;font-size:12.5px;font-weight:700;text-align:center;line-height:1.25;letter-spacing:-0.3px;";
+  const sub=s=>'<div style="font-weight:400;font-size:10.5px;color:#D1D5DB">'+s+'</div>';
+  const N=it.n;
+  const hasG=rows0.some(r=>r.mode!=='sel'),hasS=rows0.some(r=>r.mode==='sel');
+  const rel=[...new Set(rows0.map(r=>r.release))];
+  let relTxt;if(rel.length===1)relTxt='출고가 '+W(rel[0])+'원';else{const by={};rows0.forEach(r=>{(by[r.release]=by[r.release]||new Set()).add(r.carrier);});relTxt='출고가 '+Object.entries(by).map(([p,s])=>[...s].join('·')+' '+W(+p)+'원').join(' / ');}
+  const chip='display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;padding:0 11px;border-radius:5px;background:#F3F4F6;color:#1F2937;font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap';
+  const PILL=(bg,txt)=>'<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;padding:0 13px;border-radius:7px;background:'+bg+';color:#FFFFFF;font-size:14.5px;font-weight:800;line-height:1;white-space:nowrap;text-align:center">'+txt+'</span>';
+  let h='<div class="cafe-img" style="width:860px;box-sizing:border-box;padding:12px 24px;background:#FFFFFF;font-family:\'Noto Sans KR\',\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;display:flex;flex-direction:column;gap:8px;line-height:1.25;color:#111827">';
+  h+='<div style="height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:10px"><span style="width:6px;height:28px;background:#1F2937;border-radius:2px"></span><h2 style="margin:0;font-size:28px;font-weight:800;color:#111827;letter-spacing:-0.6px;white-space:nowrap">'+esc(it.model)+'</h2>'+(it.cap?'<span style="'+chip+'">'+esc(it.cap)+'</span>':'')+'<span style="'+chip+';color:#6B7280">'+esc(relTxt).replace(/([\d,]+원)/g,'<span style="'+NUM+'margin-left:3px;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#6B7280;color:#6B7280">$1</span>')+'</span>'
+    +(hasG?PILL('#D92D20','공통지원금 할인'):'')+(hasS?PILL('#1D4ED8','통신요금 25% 할인'):'')+'</div><span style="font-size:13.5px;color:#4B5563;font-weight:600;white-space:nowrap;flex:none">'+esc(it.date)+' 기준</span></div>';
+  h+='<div style="flex:none;border-radius:6px;overflow:hidden"><table style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed"><thead><tr>'
+   +'<th style="'+TH+'width:52px">통신사</th><th style="'+TH+'width:58px">가입유형</th><th style="'+TH+'width:'+(planW+70)+'px">요금제'+sub(N+'개월 유지')+'</th>'
+   +'<th style="'+TH+'">공통지원금'+sub('통신사 공시')+'</th><th style="'+TH+'">추가지원금'+sub('추가 기기 할인')+'</th><th style="'+TH+'">월 할부금'+sub('24개월 기준')+'</th><th style="'+TH+'">1~'+N+'개월'+sub('월 납부액')+'</th><th style="'+TH+'">'+(N+1)+'개월~'+sub('최저 요금제 변경')+'</th><th style="'+TH+'width:118px;background:#000000;font-size:15px">할부원금</th></tr></thead><tbody>';
+  const R=sortCafe(rows0);
+  const BB=j=>{if(j===R.length-1)return '1px solid #D1D5DB';const a=R[j],b=R[j+1];return a.car!==b.car?'1.5px solid #9CA3AF':a.type!==b.type?'1px solid #C9CDD3':a.mode!==b.mode?'1px solid #E3E7EE':'1px dashed #EEF0F3';};
+  R.forEach((r,i)=>{
+    const sel=r.mode==='sel';const lastAll=i===R.length-1;
+    const firstGrp=i===0||R[i-1].car!==r.car,firstJoin=firstGrp||R[i-1].type!==r.type;
+    const bg=sel?'background:#F5F8FF;':'background:#FFF6F4;';
+    const TD="height:28px;padding:0 8px;border-bottom:"+BB(i)+";text-align:center;font-size:13px;color:#111827;font-variant-numeric:tabular-nums;letter-spacing:-0.2px;"+bg;
+    const fee=sel?Math.round(r.planFee*0.75):r.planFee,low=sel?Math.round(r.lowFee*0.75):r.lowFee;
+    const im=r.principal>0?Math.round(r.principal/24):0;
+    const add=Math.max(0,r.release-r.sub-Math.max(0,r.principal));
+    const span=f=>{let k=i;while(k<R.length&&f(R[k]))k++;return k-i;};
+    h+='<tr>';
+    if(firstGrp){const n=span(x=>x.car===r.car);
+      h+='<td rowspan="'+n+'" style="padding:0 4px;border-bottom:'+BB(i+n-1)+';'+(i+n-1===R.length-1?'border-bottom-left-radius:6px;':'')+'border-left:1px solid #D1D5DB;border-right:1px solid #E3E7EE;text-align:center;font-size:13px;font-weight:800;color:#1F2937;background:#FFFFFF;line-height:1.2">'+esc(r.carrier)+'</td>';}
+    if(firstJoin){const n=span(x=>x.car===r.car&&x.type===r.type);
+      h+='<td rowspan="'+n+'" style="padding:0 4px;border-bottom:'+BB(i+n-1)+';border-right:1px solid #E3E7EE;text-align:center;font-size:13px;font-weight:700;color:#111827;background:#FFFFFF">'+esc(r.type)+'</td>';}
+    h+='<td style="'+TD+'text-align:center;white-space:nowrap;background:#FFFFFF;"><b style="font-size:13px;font-weight:700">'+esc(r.plan)+'</b> <span style="font-size:13px;color:#4B5563;font-weight:400;'+NUM+'">월 '+W(r.planFee)+'</span>'+(sel?' <span style="font-size:11px;font-weight:700;color:#1D4ED8">선약</span>':'')+'</td>'
+     +'<td style="'+TD+NUM+'background:#FFFFFF;">'+(sel?'<span style="color:#9CA3AF">-</span>':W(r.sub))+'</td>'
+     +'<td style="'+TD+NUM+'background:#FFFFFF;">'+W(add)+'</td>'
+     +'<td style="'+TD+NUM+'background:#FFFFFF;">'+W(im)+'</td>'
+     +'<td style="'+TD+NUM+'background:#FFFFFF;">'+W(fee+im)+'</td>'
+     +'<td style="'+TD+NUM+'"><b style="font-size:13px">'+W(low+im)+'</b></td>'
+     +'<td style="'+TD+NUM+'background:'+(sel?'#E8EEFC':'#FCE9E6')+';font-size:13px;font-weight:800;color:'+(sel?'#1D4ED8':'#D92D20')+';border-right:1px solid #D1D5DB;'+(lastAll?'border-bottom-right-radius:6px;':'')+'">'+W(Math.max(0,r.principal))+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  const box=(a,b)=>'<div style="flex:1;background:#F3F4F6;border-radius:6px;padding:8px 10px;font-size:12px;line-height:18px"><b style="color:#1F2937">'+a+'</b><br>'+b+'</div>';
+  h+='<div style="flex:none;display:flex;gap:6px">'+box('공시 · 공통지원금','기기값 할인, 요금은 그대로')+box('선약 · 선택약정','지원금 대신 요금 25% 할인')+box('월 납부액','요금제 + 월 할부금')+box((N+1)+'개월~',N+'개월 유지 후 최저요금제 변경 시')+'</div>';
+  const li=s=>'<div style="display:flex;gap:4px;font-size:12px;line-height:18px;color:#4B5563"><span>※</span><span>'+s+'</span></div>';
+  h+='<div>'+li('약정·할부 24개월 기준이며, 할부이자(5.9%)는 포함되지 않은 금액입니다.')+li('결합·제휴카드 할인은 포함되어 있지 않으며, 가격은 정책에 따라 바뀔 수 있어요.')+'</div>';
+  return h+'</div>';
+}
+function vItem(it){
+  const sib=D.items.filter(x=>x.model===it.model);
+  return brand+(sib.length>1?'<div class="caps">'+sib.map(x=>'<a class="chip'+(x===it?' on':'')+'" href="#'+x.slug+'">'+esc(x.cap)+'</a>').join('')+'</div>':'')
+    +'<div class="frame"><div class="scale">'+table(it)+'</div></div><p class="hint">화면이 작으면 두 손가락으로 확대해서 보세요</p>'+(D.at?'<div class="stamp">업데이트 '+fmtAt(D.at)+'</div>':'');
+}
+function vIndex(){
+  let h=brand+'<div class="hero"><h1>모델별 상세요금표</h1></div>';
+  if(!D.items.length)return h+'<div class="empty">아직 등록된 요금표가 없어요.</div>';
+  const M=[];for(const it of D.items){let g=M.find(x=>x.model===it.model);if(!g){g={model:it.model,items:[]};M.push(g);}g.items.push(it);}
+  return h+'<div class="idx">'+M.map(g=>'<div class="row"><b>'+esc(g.model)+'</b>'+g.items.map(it=>'<a class="chip" href="#'+it.slug+'">'+esc(it.cap)+'</a>').join('')+'</div>').join('')+'</div>'+(D.at?'<div class="stamp">업데이트 '+fmtAt(D.at)+'</div>':'');
+}
+function fit(){const f=app.querySelector('.frame'),s=app.querySelector('.scale');if(!f||!s)return;const k=Math.min(1,f.clientWidth/860);s.style.transform='scale('+k+')';f.style.height=Math.ceil(s.firstElementChild.offsetHeight*k)+'px';const h=app.querySelector('.hint');if(h)h.hidden=k>=0.98;}
+function render(){const k=(location.hash||'').replace('#','');const it=D.items.find(x=>x.slug===k);app.innerHTML=it?vItem(it):(k?'<div class="empty">찾는 요금표가 없어요. 아래에서 모델을 골라주세요.</div>':'')+vIndex();requestAnimationFrame(fit);}
+addEventListener('hashchange',()=>{render();scrollTo(0,0);});
+addEventListener('resize',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+if(loaded)render();else app.innerHTML='<div class="empty">불러오는 중…</div>';
+fetch('price.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){D=j;render();}else if(!loaded)render();}).catch(()=>{if(!loaded)render();});
+})();
+</script>
+</body></html>
