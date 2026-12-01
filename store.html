@@ -48,7 +48,7 @@ const app=document.getElementById('app'),stamp=document.getElementById('stamp'),
 function fit(){const f=app.querySelector('.frame'),s=app.querySelector('.scale');if(!f||!s)return;const k=Math.min(1,(app.clientWidth||640)/640);s.style.transform='scale('+k+')';f.style.width=Math.round(640*k)+'px';f.style.height=Math.ceil(s.offsetHeight*k)+'px';}
 function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   if(!D){return;}app.className='';app.innerHTML='<div class="frame"><div class="scale">'+(D[view+'v']||D[view])+'</div></div>';
-  stamp.textContent='기준 '+D.at+' · '+(view==='hq'?'상부점: 금액 자리에 그 가격을 낸 대리점 이름':'단위 만원 · 빨간 숫자는 마이너스(페이백)');
+  stamp.textContent='기준 '+D.at+' · '+(view==='hq'?'상부점: 금액 자리에 그 가격을 낸 대리점 이름':'단위 만원 · 마이너스는 0원으로 표시');
   requestAnimationFrame(fit);app.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit));}
 const sheet=document.getElementById('sheet'),dim=document.getElementById('dim');
 function closeSheet(){sheet.classList.remove('on');dim.classList.remove('on');}
