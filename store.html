@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#EEF1F6;color:#111827;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
@@ -56,11 +57,18 @@ sheet.addEventListener('click',e=>{if(e.target.closest('[data-act="hqagx"]'))clo
 app.addEventListener('click',e=>{const c=e.target.closest('[data-act="hqag"]');if(!c||!D||!D.panels)return;const k=c.dataset.f+'|'+c.dataset.k+'|'+c.dataset.j;const h=D.panels[k];if(!h)return;sheet.innerHTML=h;sheet.classList.add('on');dim.classList.add('on');});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;history.replaceState(null,'',view==='hq'?'#hq':'#');render();}));
 addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+function stSplit(root){const kids=[...root.children];const k=kids.findIndex(el=>/부가서비스 안내/.test(el.textContent||''));if(k<1)return [root];
+  const mk=list=>{const r=root.cloneNode(false);list.forEach(el=>r.appendChild(el.cloneNode(true)));return r;};return [mk(kids.slice(0,k)),mk(kids.slice(k))];}
+function dl(href,name){const a=document.createElement('a');a.download=name;a.href=href;document.body.appendChild(a);a.click();a.remove();}
 pngBtn.addEventListener('click',async()=>{if(!D||!window.html2canvas)return;pngBtn.disabled=true;pngBtn.textContent='저장 중…';
   try{await document.fonts.ready;const w=document.createElement('div');w.style.cssText='position:fixed;left:-30000px;top:0;width:640px';w.innerHTML=D[view];document.body.appendChild(w);
     await Promise.all([...w.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
-    const cv=await html2canvas(w.firstElementChild,{scale:2,backgroundColor:'#FFFFFF'});w.remove();
-    const a=document.createElement('a');a.download=(view==='hq'?'상부점_':'매장시세표_')+D.at.slice(0,10).replace(/-/g,'')+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+    const day=D.at.slice(0,10).replace(/-/g,''),base=(view==='hq'?'상부점_':'매장시세표_')+day;
+    const parts=view==='hq'?[w.firstElementChild]:stSplit(w.firstElementChild);if(parts.length>1){w.innerHTML='';parts.forEach(p=>w.appendChild(p));}
+    const cvs=[];for(const p of parts)cvs.push(await html2canvas(p,{scale:2,backgroundColor:'#FFFFFF'}));w.remove();
+    if(cvs.length===1)dl(cvs[0].toDataURL('image/png'),base+'.png');
+    else if(window.JSZip){const zip=new JSZip();cvs.forEach((cv,i)=>zip.file(base+'_'+(i+1)+'.png',cv.toDataURL('image/png').split(',')[1],{base64:true}));const blob=await zip.generateAsync({type:'blob'});const u=URL.createObjectURL(blob);dl(u,base+'.zip');setTimeout(()=>URL.revokeObjectURL(u),5000);}
+    else cvs.forEach((cv,i)=>setTimeout(()=>dl(cv.toDataURL('image/png'),base+'_'+(i+1)+'.png'),i*600));}
   catch(e){console.error(e);alert('저장하지 못했어요. 다시 눌러주세요.');}
   pngBtn.disabled=false;pngBtn.textContent='PNG 저장';});
 fetch('store.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.st)throw 0;D=j;render();}).catch(()=>{app.textContent='시세표를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';});
