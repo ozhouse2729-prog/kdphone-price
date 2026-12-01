@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국대폰 매장시세표 · 상부점</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EEF1F6;color:#111827;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #E3E7EE}
+.bar{max-width:700px;margin:0 auto;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar b{font-size:15px;font-weight:900;letter-spacing:-.4px;margin-right:auto}
+.bar b span{color:#1F4FD8}
+.tab{height:38px;padding:0 14px;border:1px solid #D5DAE3;background:#fff;border-radius:9px;font:inherit;font-size:14px;font-weight:800;color:#4B5563;cursor:pointer}
+.tab.on{background:#1F4FD8;border-color:#1F4FD8;color:#fff}
+.png{height:38px;padding:0 14px;border:0;background:#111827;color:#fff;border-radius:9px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.png:disabled{opacity:.5}
+.wrap{max-width:700px;margin:0 auto;padding:12px}
+.frame{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:0 auto}
+.scale{transform-origin:0 0;width:640px}
+.stamp{font-size:12px;color:#6B7280;text-align:center;margin:10px 0 0}
+.msg{background:#fff;border-radius:12px;padding:24px;text-align:center;color:#6B7280}
+</style></head><body>
+<div class="top"><div class="bar"><b>국대폰 <span>매장시세표</span></b><button class="tab on" data-v="st">시세표</button><button class="tab" data-v="hq">상부점</button><button class="png" id="png">PNG 저장</button></div></div>
+<div class="wrap"><div id="app" class="msg">불러오는 중…</div><div class="stamp" id="stamp"></div></div>
+<script>
+(()=>{
+let D=null,view=(location.hash==='#hq')?'hq':'st';
+const app=document.getElementById('app'),stamp=document.getElementById('stamp'),pngBtn=document.getElementById('png');
+function fit(){const f=app.querySelector('.frame'),s=app.querySelector('.scale');if(!f||!s)return;const k=Math.min(1,(app.clientWidth||640)/640);s.style.transform='scale('+k+')';f.style.width=Math.round(640*k)+'px';f.style.height=Math.ceil(s.offsetHeight*k)+'px';}
+function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  if(!D){return;}app.className='';app.innerHTML='<div class="frame"><div class="scale">'+D[view]+'</div></div>';
+  stamp.textContent='기준 '+D.at+' · '+(view==='hq'?'상부점: 금액 자리에 그 가격을 낸 대리점 이름':'단위 만원 · 빨간 숫자는 마이너스(페이백)');
+  requestAnimationFrame(fit);app.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;history.replaceState(null,'',view==='hq'?'#hq':'#');render();}));
+addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+pngBtn.addEventListener('click',async()=>{if(!D||!window.html2canvas)return;pngBtn.disabled=true;pngBtn.textContent='저장 중…';
+  try{await document.fonts.ready;const w=document.createElement('div');w.style.cssText='position:fixed;left:-30000px;top:0;width:640px';w.innerHTML=D[view];document.body.appendChild(w);
+    await Promise.all([...w.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
+    const cv=await html2canvas(w.firstElementChild,{scale:2,backgroundColor:'#FFFFFF'});w.remove();
+    const a=document.createElement('a');a.download=(view==='hq'?'상부점_':'매장시세표_')+D.at.slice(0,10).replace(/-/g,'')+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+  catch(e){console.error(e);alert('저장하지 못했어요. 다시 눌러주세요.');}
+  pngBtn.disabled=false;pngBtn.textContent='PNG 저장';});
+fetch('store.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.st)throw 0;D=j;render();}).catch(()=>{app.textContent='시세표를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';});
+render();
+})();
+</script></body></html>
