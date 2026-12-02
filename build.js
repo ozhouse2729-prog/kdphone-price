@@ -16,6 +16,7 @@ const items=[];
 for(const P of posts)for(const t of P.tables||[]){
   const slug=cafeSlug(t.model,t.capacity);let it=items.find(x=>x.slug===slug);
   if(!it){it={slug,model:t.model,cap:t.capacity||'',date:t.date||'',n:t.keepMonths||6,no:P.no,_rows:[]};items.push(it);}
+  if(t.core&&!it.core)it.core=t.core;
   for(const r of t.rows||[])it._rows.push({...r,mode:r.mode||t.mode||'gong'});
 }
 for(const it of items){

@@ -74,7 +74,8 @@ function table(it){
       h+='<td rowspan="'+n+'" style="padding:0 4px;border-bottom:'+BB(i+n-1)+';'+(i+n-1===R.length-1?'border-bottom-left-radius:6px;':'')+'border-left:1px solid #D1D5DB;border-right:1px solid #E3E7EE;text-align:center;font-size:13px;font-weight:800;color:#1F2937;background:#FFFFFF;line-height:1.2">'+esc(r.carrier)+'</td>';}
     if(firstJoin){const n=span(x=>x.car===r.car&&x.type===r.type);
       h+='<td rowspan="'+n+'" style="padding:0 4px;border-bottom:'+BB(i+n-1)+';border-right:1px solid #E3E7EE;text-align:center;font-size:13px;font-weight:700;color:#111827;background:#FFFFFF">'+esc(r.type)+'</td>';}
-    h+='<td style="'+TD+'text-align:center;white-space:nowrap;background:#FFFFFF;"><b style="font-size:13px;font-weight:700">'+esc(r.plan)+'</b> <span style="font-size:13px;color:#4B5563;font-weight:400;'+NUM+'">월 '+W(r.planFee)+'</span>'+(sel?' <span style="font-size:11px;font-weight:700;color:#1D4ED8">선약</span>':'')+'</td>'
+    const isCore=it.core&&it.core[r.car]&&it.core[r.car].plan===r.plan&&(it.core[r.car].mode==='sel'?'sel':'gong')===(r.mode==='sel'?'sel':'gong');
+    h+='<td style="'+TD+'text-align:center;white-space:nowrap;'+(isCore?'background:#FFF7D6;box-shadow:inset 3px 0 0 #F59E0B;':'background:#FFFFFF;')+'"><b style="font-size:13px;font-weight:700">'+esc(r.plan)+'</b> <span style="font-size:13px;color:#4B5563;font-weight:400;'+NUM+'">월 '+W(r.planFee)+'</span>'+(isCore?' <span style="font-size:13px;font-weight:800;color:#B45309">★</span>':'')+'</td>'
      +'<td style="'+TD+NUM+'background:#FFFFFF;">'+(sel?'<span style="color:#9CA3AF">-</span>':W(r.sub))+'</td>'
      +'<td style="'+TD+NUM+'background:#FFFFFF;">'+W(add)+'</td>'
      +'<td style="'+TD+NUM+'background:#FFFFFF;">'+W(im)+'</td>'
