@@ -54,7 +54,7 @@ function table(it){
   const PILL=(bg,txt)=>'<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;padding:0 13px;border-radius:7px;background:'+bg+';color:#FFFFFF;font-size:14.5px;font-weight:800;line-height:1;white-space:nowrap;text-align:center">'+txt+'</span>';
   let h='<div class="cafe-img" style="width:860px;box-sizing:border-box;padding:12px 24px;background:#FFFFFF;font-family:\'Noto Sans KR\',\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;display:flex;flex-direction:column;gap:8px;line-height:1.25;color:#111827">';
   h+='<div style="height:40px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:10px"><span style="width:6px;height:28px;background:#1F2937;border-radius:2px"></span><h2 style="margin:0;font-size:28px;font-weight:800;color:#111827;letter-spacing:-0.6px;white-space:nowrap">'+esc(it.model)+'</h2>'+(it.cap?'<span style="'+chip+'">'+esc(it.cap)+'</span>':'')+'<span style="'+chip+';color:#6B7280">'+esc(relTxt).replace(/([\d,]+원)/g,'<span style="'+NUM+'margin-left:3px;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#6B7280;color:#6B7280">$1</span>')+'</span>'
-    +(hasG?PILL('#D92D20','공통지원금 할인'):'')+(hasS?PILL('#1D4ED8','통신요금 25% 할인'):'')+'</div><span style="font-size:13.5px;color:#4B5563;font-weight:600;white-space:nowrap;flex:none">'+esc(it.date)+' 기준</span></div>';
+    +'</div><span style="font-size:13.5px;color:#4B5563;font-weight:600;white-space:nowrap;flex:none">'+esc(it.date)+' 기준</span></div>';
   h+='<div style="flex:none;border-radius:6px;overflow:hidden"><table style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed"><thead><tr>'
    +'<th style="'+TH+'width:52px">통신사</th><th style="'+TH+'width:58px">가입유형</th><th style="'+TH+'width:'+(planW+70)+'px">요금제'+sub(N+'개월 유지')+'</th>'
    +'<th style="'+TH+'">공통지원금'+sub('통신사 공시')+'</th><th style="'+TH+'">추가지원금'+sub('추가 기기 할인')+'</th><th style="'+TH+'">월 할부금'+sub('24개월 기준')+'</th><th style="'+TH+'">1~'+N+'개월'+sub('월 납부액')+'</th><th style="'+TH+'">'+(N+1)+'개월~'+sub('최저 요금제 변경')+'</th><th style="'+TH+'width:118px;background:#000000;font-size:15px">할부원금</th></tr></thead><tbody>';
@@ -84,9 +84,9 @@ function table(it){
   });
   h+='</tbody></table></div>';
   const box=(a,b)=>'<div style="flex:1;background:#F3F4F6;border-radius:6px;padding:8px 10px;font-size:12px;line-height:18px"><b style="color:#1F2937">'+a+'</b><br>'+b+'</div>';
-  h+='<div style="flex:none;display:flex;gap:6px">'+box('공시 · 공통지원금','기기값 할인, 요금은 그대로')+box('선약 · 선택약정','지원금 대신 요금 25% 할인')+box('월 납부액','요금제 + 월 할부금')+box((N+1)+'개월~',N+'개월 유지 후 최저요금제 변경 시')+'</div>';
+  h+='<div style="flex:none;display:flex;gap:6px">'+box('번호이동','통신사를 옮길 때')+box('기기변경','쓰던 통신사 그대로')+box('월 납부액','요금제 + 월 할부금')+box('마이너스(-) 금액','기기값 0원 + 그만큼 현금 페이백')+'</div>';
   const li=s=>'<div style="display:flex;gap:4px;font-size:12px;line-height:18px;color:#4B5563"><span>※</span><span>'+s+'</span></div>';
-  h+='<div>'+li('약정·할부 24개월 기준이며, 할부이자(5.9%)는 포함되지 않은 금액입니다.')+li('결합·제휴카드 할인은 포함되어 있지 않으며, 가격은 정책에 따라 바뀔 수 있어요.')+'</div>';
+  h+='<div>'+li('<b style="color:#D92D20">빨간색</b>은 <b style="color:#D92D20">공통지원금 할인</b>, <b style="color:#1D4ED8">파란색</b>은 <b style="color:#1D4ED8">통신요금 25% 할인</b>이 지원된 금액입니다.')+li('약정·할부 24개월 기준이며, 할부이자(5.9%)는 포함되지 않은 금액입니다.')+li('결합·제휴카드 할인은 포함되어 있지 않으며, 가격은 정책에 따라 바뀔 수 있어요.')+'</div>';
   return h+'</div>';
 }
 function vItem(it){
