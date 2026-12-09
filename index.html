@@ -95,12 +95,12 @@ function vItem(it){
   return brand+(sib.length>1?'<div class="caps">'+sib.map(x=>'<a class="chip'+(x===it?' on':'')+'" href="#'+x.slug+'">'+esc(x.cap)+'</a>').join('')+'</div>':'')
     +'<div class="frame"><div class="scale">'+table(it)+'</div></div><p class="hint">화면이 작으면 두 손가락으로 확대해서 보세요</p>'+(D.at?'<div class="stamp">업데이트 '+fmtAt(D.at)+'</div>':'');
 }
-// 목록 정렬: 가나다순 (숫자는 크기 순)
+// 목록 정렬: 가나다 역순 (숫자는 큰 것 먼저)
 const KO=new Intl.Collator('ko',{numeric:true,sensitivity:'base'});
 function vIndex(){
   let h=brand+'<div class="hero"><h1>모델별 상세요금표</h1></div>';
   if(!D.items.length)return h+'<div class="empty">아직 등록된 요금표가 없어요.</div>';
-  const M=[];for(const it of D.items){let g=M.find(x=>x.model===it.model);if(!g){g={model:it.model,items:[]};M.push(g);}g.items.push(it);}M.sort((x,y)=>KO.compare(x.model,y.model));
+  const M=[];for(const it of D.items){let g=M.find(x=>x.model===it.model);if(!g){g={model:it.model,items:[]};M.push(g);}g.items.push(it);}M.sort((x,y)=>KO.compare(y.model,x.model));
   return h+'<div class="idx">'+M.map(g=>'<div class="row"><b>'+esc(g.model)+'</b>'+g.items.map(it=>'<a class="chip" href="#'+it.slug+'">'+esc(it.cap)+'</a>').join('')+'</div>').join('')+'</div>'+(D.at?'<div class="stamp">업데이트 '+fmtAt(D.at)+'</div>':'');
 }
 function fit(){const f=app.querySelector('.frame'),s=app.querySelector('.scale');if(!f||!s)return;const k=Math.min(1,f.clientWidth/860);s.style.transform='scale('+k+')';f.style.height=Math.ceil(s.firstElementChild.offsetHeight*k)+'px';const h=app.querySelector('.hint');if(h)h.hidden=k>=0.98;}
